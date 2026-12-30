@@ -5,22 +5,27 @@ const outputDirectory = process.env.MAKEFUN_OUTPUT_DIR || '/output';
 const name = readdirSync(inputDirectory)[0];
 const bytes = readFileSync(inputDirectory + '/' + name);
 const counts = [];
+const QUOTE = 34;
+const COMMA = 44;
+const NEWLINE = 10;
 let fields = 1;
 let insideQuotes = false;
 for (let index = 0; index < bytes.length; index += 1) {
   const byte = bytes[index];
-  if (byte === 34) {
-    if (insideQuotes && bytes[index + 1] === 34) {
+  if (byte === QUOTE) {
+    if (insideQuotes && bytes[index + 1] === QUOTE) {
       index += 1;
     } else {
       insideQuotes = !insideQuotes;
     }
-  } else if (byte === 44 && !insideQuotes) {
+  } else if (byte === COMMA && !insideQuotes) {
     fields += 1;
-  } else if (byte === 10) {
+  } else if (byte === NEWLINE) {
     counts.push(fields);
     fields = 1;
     insideQuotes = false;
   }
 }
-writeFileSync(outputDirectory + '/' + name.replace(/\.in$/, '.out'), counts.join('\n') + '\n');
+const outputName = name.replace(/\.in$/, '.out');
+const result = counts.join('\n') + '\n';
+writeFileSync(outputDirectory + '/' + outputName, result);
